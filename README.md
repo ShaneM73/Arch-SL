@@ -2,7 +2,9 @@
 
 An interactive, see-through 3D model of the Gateway Arch in St. Louis, built with three.js in a single `index.html`.
 
-Open `index.html` in a browser, or enable GitHub Pages (Settings → Pages → deploy from `main`, root) to host it.
+**▶ [Open the live model](https://shanem73.github.io/Arch-SL/)**
+
+The live link is served by GitHub Pages from `main` (root). You can also open `index.html` directly in any browser.
 
 ## What's in it
 
