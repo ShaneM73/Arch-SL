@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Gateway Arch — See-Through Structural Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b1016;--panel:rgba(14,20,28,.88);--line:rgba(255,255,255,.09);--ink:#e8eef4;--mute:#8d9aa8;--acc:#ffd166}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(ellipse at 50% 20%,#24384f 0%,#122031 45%,#070b10 100%)}
+  #c{position:fixed;inset:0;display:block;touch-action:none}
+  .hdr{position:fixed;top:12px;left:14px;right:14px;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .hdr>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;backdrop-filter:blur(10px)}
+  .hdr h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px}
+  .hdr p{margin:2px 0 0;font-size:11.5px;color:var(--mute);max-width:420px}
+  .stats{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--mute);text-align:right;line-height:1.5}
+  .stats b{color:var(--ink);font-weight:600}
+  #panel{position:fixed;right:12px;top:70px;width:330px;max-height:calc(100% - 84px);background:var(--panel);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;background:none;border:0;color:var(--mute);font:600 12px Inter;padding:11px 4px;cursor:pointer}
+  .tabs button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+  .tabs .tog{flex:0 0 40px;font-size:14px}
+  .body{overflow:auto;padding:10px 12px 14px}
+  .pane{display:none}.pane.on{display:block}
+  .row{display:flex;align-items:center;gap:9px;padding:7px 4px;border-radius:8px;cursor:pointer;font-size:12.5px}
+  .row:hover{background:rgba(255,255,255,.04)}
+  .row input{accent-color:var(--acc);width:16px;height:16px;margin:0}
+  .sw{width:12px;height:12px;border-radius:3px;flex:0 0 12px}
+  .row .nm{flex:1}
+  .row .go{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:none;cursor:pointer}
+  .ctl{margin:12px 2px}
+  .ctl label{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:6px}
+  .ctl label span{color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:11px}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  .btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .btns button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);font:500 12px Inter;padding:7px 10px;border-radius:8px;cursor:pointer}
+  .btns button.on{background:var(--acc);color:#111;border-color:var(--acc)}
+  h3{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:14px 2px 6px;font-weight:600}
+  .facts{font-size:12px;line-height:1.55;color:#c9d3dd}
+  .facts table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .facts td{padding:5px 2px;border-bottom:1px solid var(--line);vertical-align:top}
+  .facts td:first-child{color:var(--mute);width:48%}
+  .facts a{color:#8ecbff}
+  .note{font-size:11px;color:var(--mute);line-height:1.5;margin-top:10px}
+  #card{position:fixed;left:14px;top:74px;width:300px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    font-size:12.5px;line-height:1.5;display:none;backdrop-filter:blur(10px)}
+  #card h4{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:8px}
+  #card .x{position:absolute;right:8px;top:6px;background:none;border:0;color:var(--mute);font-size:18px;cursor:pointer}
+  #card .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;background:rgba(255,209,102,.15);color:var(--acc);margin-top:6px}
+  .lbl{position:fixed;left:0;top:0;font:600 10.5px Inter;color:#dfe7ef;background:rgba(10,16,24,.6);padding:2px 6px;border-radius:4px;
+    white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.08)}
+  .lbl.tick{text-shadow:0 1px 2px rgba(0,0,0,.85);background:none;border:0;color:#e6edf3;font:500 10px 'JetBrains Mono',monospace;transform:translate(-100%,-50%)}
+  #hint{position:fixed;left:14px;bottom:14px;text-shadow:0 1px 2px rgba(0,0,0,.85);font-size:11px;color:var(--mute)}
+  #mode{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;backdrop-filter:blur(10px)}
+  #mode button{background:none;border:0;color:var(--mute);font:600 12px Inter;padding:7px 14px;border-radius:7px;cursor:pointer}
+  #mode button.on{background:var(--acc);color:#111}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--mute)}
+  @media (max-width:760px){
+    .hdr p{display:none}.stats{display:none}.hdr h1{font-size:15px}
+    #panel{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:46%}
+    #panel.min .body{display:none}
+    #card{left:8px;right:8px;width:auto;top:58px}
+    #hint{display:none}
+    #mode{bottom:calc(46% + 18px)}
+    #panel.min~#mode{bottom:70px}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hdr">
+  <div><h1>Gateway Arch · structural model</h1>
+  <p>True geometry from the NPS design equation. Switch to X-ray or use the cutaway to see the double skin, concrete core, tendons, stiffeners, trams, stairs and observation deck inside. Tap any part.</p></div>
+  <div class="stats"><b>630 ft</b> tall · <b>630 ft</b> span<br><b>142</b> sections · <b>1,076</b> steps/leg</div>
+</div>
+<div id="card"><button class="x" onclick="hideCard()">×</button><h4><span class="sw" id="cardSw"></span><span id="cardT"></span></h4><div id="cardB"></div></div>
+<div id="panel">
+  <div class="tabs">
+    <button class="on" data-p="layers">Layers</button><button data-p="view">View</button><button data-p="build">Build</button><button data-p="facts">Facts</button>
+    <button class="tog" id="minBtn" title="Collapse">▾</button>
+  </div>
+  <div class="body">
+    <div class="pane on" id="p-layers"></div>
+    <div class="pane" id="p-view">
+      <h3>Camera</h3>
+      <div class="btns" id="presets"></div>
+      <div class="ctl"><label>Cutaway (slice off the east side) <span id="cutV">off</span></label><input type="range" id="cut" min="-30" max="32" step="0.5" value="32"></div>
+      <div class="ctl"><label>Stainless outer skin opacity <span id="opV"></span></label><input type="range" id="op" min="0" max="1" step="0.01" value="1"></div>
+      <div class="ctl"><label>Carbon-steel inner skin opacity <span id="op2V"></span></label><input type="range" id="op2" min="0" max="1" step="0.01" value="0.12"></div>
+      <h3>Trams</h3>
+      <div class="btns"><button id="tramBtn" class="on">Running</button></div>
+      <div class="ctl"><label>Time speed-up <span id="spV"></span></label><input type="range" id="sp" min="1" max="80" step="1" value="30"></div>
+      <div class="note" id="tramState"></div>
+      <h3>Wind sway</h3>
+      <div class="ctl"><label>Show design deflection (×30 exaggeration) <span id="swV">0 in</span></label><input type="range" id="sw" min="0" max="18" step="0.5" value="0"></div>
+      <div class="note">Designed to deflect 18 in east–west at the top in a 150 mph wind.</div>
+    </div>
+    <div class="pane" id="p-build">
+      <div class="note" style="margin-top:0">Replays the 1963–65 erection: the 71 sections in each leg were stacked by creeper derricks riding tracks on the outer face. A 255-ft stabilizing truss held the legs apart at the 530-ft level until the keystone went in.</div>
+      <div class="btns"><button id="buildBtn">Construction mode</button><button id="playBtn">▶ Play</button></div>
+      <div class="ctl"><label>Sections placed per leg <span id="bV">71 / 71</span></label><input type="range" id="bld" min="0" max="71" step="1" value="71" disabled></div>
+    </div>
+    <div class="pane facts" id="p-facts"></div>
+  </div>
+</div>
+<div id="mode"><button data-m="real" class="on">Realistic</button><button data-m="xray">X-ray</button></div>
+<div id="hint">Drag to orbit · pinch/scroll to zoom · right-drag/two-finger to pan · tap a part for details</div>
+<div id="err">Couldn't load the 3D library. Check your connection and reload.</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+if(!window.THREE||!THREE.OrbitControls){document.getElementById('err').style.display='flex';return;}
+
+/* ============ TRUE GEOMETRY (NPS / Bandel weighted catenary) ============
+   y = fc - A·(cosh(C·x/L) - 1),  A = fc/(Qb/Qt - 1),  C = acosh(Qb/Qt)
+   Cross-section area varies linearly with centroid height; equilateral triangle. Units: feet. */
+const SQ3=Math.sqrt(3);
+const fc=625.0925, Qb=1262.6651, Qt=125.1406, L=299.2239;
+const Cc=Math.acosh(Qb/Qt), Aa=fc/(Qb/Qt-1);
+const yc=x=>fc-Aa*(Math.cosh(Cc*x/L)-1);
+const dydx=x=>-Aa*Cc/L*Math.sinh(Cc*x/L);
+const sOut=h=>Math.sqrt(4*(Qb-(Qb-Qt)*h/fc)/SQ3);            // 54 ft -> 17 ft
+const sIn =h=>sOut(h)*(40/54+((15.5/17)-(40/54))*h/fc);     // hollow interior 40 ft -> 15.5 ft (NPS)
+
+// arc-length table along the south (left) leg, base -> apex
+const NT=8000, XS=new Float64Array(NT+1), SS=new Float64Array(NT+1);
+for(let i=0;i<=NT;i++){XS[i]=-L+L*i/NT; if(i){const dx=XS[i]-XS[i-1],dy=yc(XS[i])-yc(XS[i-1]);SS[i]=SS[i-1]+Math.hypot(dx,dy);}}
+const S=SS[NT];
+function xAt(t){let lo=0,hi=NT;while(hi-lo>1){const m=(lo+hi)>>1;if(SS[m]<t)lo=m;else hi=m;}const f=(t-SS[lo])/(SS[hi]-SS[lo]||1);return XS[lo]+f*(XS[hi]-XS[lo]);}
+function tAtX(x){let lo=0,hi=NT;while(hi-lo>1){const m=(lo+hi)>>1;if(XS[m]<x)lo=m;else hi=m;}const f=(x-XS[lo])/(XS[hi]-XS[lo]);return SS[lo]+f*(SS[hi]-SS[lo]);}
+const tAtH=h=>tAtX(-(L/Cc)*Math.acosh((fc+Aa-h)/Aa));
+// frame on leg: side -1 = south leg (x<0), +1 = north leg. N points to extrados (outer flat face). B = +z (east).
+function frame(t,side){
+  const tc=Math.min(Math.max(t,0),S), xl=xAt(tc), m=dydx(xl);
+  let tx=1/Math.sqrt(1+m*m), ty=m*tx; if(side>0) tx=-tx;
+  let px=side<0?xl:-xl, py=yc(xl);
+  if(t<0){px+=t*tx;py+=t*ty;}
+  return {P:{x:px,y:py},T:{x:tx,y:ty},N:{x:side*ty,y:-side*tx},h:Math.max(0,Math.min(fc,py))};
+}
+// triangle: flat face on the extrados, vertex toward the intrados (this is what makes span = 630 ft between outer faces)
+const triV=s=>[[-s/SQ3,0],[s/(2*SQ3),s/2],[s/(2*SQ3),-s/2]];
+const pt=(f,n,b)=>[f.P.x+n*f.N.x, f.P.y+n*f.N.y, b];
+function triPt(s,u){const v=triV(s);const k=Math.floor(u)%3,fr=u-Math.floor(u);const a=v[k],b=v[(k+1)%3];return [a[0]+(b[0]-a[0])*fr,a[1]+(b[1]-a[1])*fr];}
+
+// sections: 71 per leg, 12 ft at base tapering to ~8 ft (NPS), scaled to the true arc length
+const SEC=71, secT=[0]; {let raw=[],sum=0;for(let i=0;i<SEC;i++){const l=12-4*i/(SEC-1);raw.push(l);sum+=l;}let acc=0;for(const l of raw){acc+=l*S/sum;secT.push(acc);}}
+const t300=tAtH(300), t530=tAtH(530), tDeck0=S-32.5;   // deck is 65 ft long, centered on apex
+
+/* ============ THREE SETUP ============ */
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.localClippingEnabled=true;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(40,1,1,8000);
+const controls=new THREE.OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.08;controls.maxDistance=3000;
+camera.position.set(640,360,920);controls.target.set(0,280,0);
+scene.add(new THREE.HemisphereLight(0xe4ecff,0x2a2018,.85));
+const sun=new THREE.DirectionalLight(0xfff4e0,1.1);sun.position.set(400,900,700);scene.add(sun);
+const fill=new THREE.DirectionalLight(0x9fb8ff,.35);fill.position.set(-600,200,-500);scene.add(fill);
+
+const zPlane=new THREE.Plane(new THREE.Vector3(0,0,-1),1e5);
+const buildPl={'-1':new THREE.Plane(new THREE.Vector3(0,-1,0),1e5),'1':new THREE.Plane(new THREE.Vector3(0,-1,0),1e5)};
+function M(kind,o,side){const m=new THREE[kind](o);m.clippingPlanes=side?[zPlane,buildPl[side]]:[zPlane];return m;}
+const SIDES=[-1,1];
+
+const LAYERS={}; const root=new THREE.Group();scene.add(root);
+function layer(key,name,color,info,on=true){const g=new THREE.Group();g.visible=on;root.add(g);LAYERS[key]={g,name,color,info,key};return g;}
+function tag(o,key){o.userData.layer=key;return o;}
+
+function geo(pos){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g;}
+function lineGeo(pos){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));return g;}
+function quad(a,b,c,d,arr){arr.push(...a,...b,...c,...a,...c,...d);}
+// skin tube with UVs: u runs across each face (0..1 = the 3 panels across a face), v = arc length / 48 ft (8 rows of 6-ft panels)
+function tubeUV(side,t0,t1,n,sizeFn){
+  const rings=[],ts=[];for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n,f=frame(t,side),s=sizeFn(f.h);ts.push(t);rings.push(triV(s).map(v=>pt(f,v[0],v[1])));}
+  const p=[],uv=[];for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v0=ts[i]/48,v1=ts[i+1]/48,uo=k*0.37;
+    const a=rings[i][k],b=rings[i+1][k],c=rings[i+1][(k+1)%3],d=rings[i][(k+1)%3];
+    p.push(...a,...b,...c,...a,...c,...d);uv.push(0,v0+uo,0,v1+uo,1,v1+uo,0,v0+uo,1,v1+uo,1,v0+uo);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g;
+}
+function tube(side,t0,t1,n,sizeFn,nOff=0){
+  const rings=[];for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n,f=frame(t,side),s=sizeFn(f.h);rings.push(triV(s).map(v=>pt(f,v[0]+nOff,v[1])));}
+  const p=[];for(let i=0;i<n;i++)for(let k=0;k<3;k++)quad(rings[i][k],rings[i+1][k],rings[i+1][(k+1)%3],rings[i][(k+1)%3],p);return p;
+}
+function annulus(f,sO,sI,p){const o=triV(sO).map(v=>pt(f,v[0],v[1])),q=triV(sI).map(v=>pt(f,v[0],v[1]));for(let k=0;k<3;k++)quad(o[k],o[(k+1)%3],q[(k+1)%3],q[k],p);}
+
+/* ---------- layers ---------- */
+const C={skin:0xd7dee6,inner:0xc0683a,conc:0xa7a59b,tend:0xffc93c,stiff:0xff8c42,joint:0xffffff,stair:0x4fc3f7,tram:0xff5c6c,elev:0x9ccc65,deck:0xffd166,found:0x8a7f72,ground:0x3d5a3a,build:0xf4d35e,visit:0x7aa2c8};
+
+const gSkin=layer('skin','Stainless outer skin',C.skin,`Type 304 stainless steel, #3 finish, <b>¼ in</b> plate. 886 tons. Panels range from 6×18 ft down to 6×5.5 ft. It's the outside face of a load-bearing double wall; there is no internal skeleton.`);
+const gJoint=layer('joint','Section joints (142)',C.joint,`<b>142 sections</b>, 71 per leg, stacked and welded inside and out. Section height tapers from <b>12 ft</b> at the base to <b>8 ft</b> at the keystone. Each section is an equilateral triangle, <b>54 ft</b> per side at the base and <b>17 ft</b> at the top.`);
+const gInner=layer('inner','Carbon-steel inner skin',C.inner,`<b>⅜ in</b> carbon steel, thickening to 1¾ in at the corners. 2,157 tons. The two skins are <b>3 ft</b> apart at ground level and <b>7¾ in</b> apart above 400 ft. Hollow interior: 40 ft per side at the base, 15.5 ft at the top.`);
+const gConc=layer('conc','Concrete fill (to 300 ft)',C.conc,`Reinforced, post-tensioned concrete fills the space between the skins up to <b>300 ft</b>. Total: 12,127 tons. It was poured in lifts of about 5 ft and resists wind and the unbalanced weight of each free-standing leg during construction.`);
+const gTend=layer('tend','Post-tensioning tendons',C.tend,`<b>252 alloy-steel tendons per leg</b>, anchored <b>34 ft</b> below the top of the foundation. Each bar was jacked to 71 tons (18,000 tons per leg). Bars are 35 ft long and coupled every 12 ft up to the 300-ft level. Ground-level corners get groups of 63 bars. Shown: 3 corner groups of 63 plus 63 along the faces.`);
+const gStiff=layer('stiff','Steel stiffeners (above 300 ft)',C.stiff,`Above 300 ft the wall cavity is hollow. Carbon-steel diaphragms and stiffeners tie the skins together and keep the inner skin from buckling. 1,408 tons. <span class="tag">frame spacing shown at section joints (schematic)</span>`);
+const gStair=layer('stair','Stairs (1,076 per leg)',C.stair,`<b>1,076 steps</b> in each leg, for maintenance and emergencies only. Visitors can't use them. Each modeled step rises about 7 in. <span class="tag">position in the leg is schematic</span>`);
+const gTram=layer('tram','Tram (8 capsules × 2)',C.tram,`Each leg has one tram of <b>8 capsules</b> with 5 seats each. Capsules are <b>5 ft</b> in diameter and pivot like Ferris-wheel cars, so they stay level on the curved track. Speed is 340 ft/min over <b>748 ft</b> of travel: about 4 minutes up and 3 down. Richard Bowser designed it. <span class="tag">animated · position in leg is schematic</span>`);
+const gElev=layer('elev','Service elevators (78°)',C.elev,`<b>2 elevators</b> (12 people, 400 ft/min) for emergency and maintenance use. They rise at a fixed <b>78°</b>. <span class="tag">shaft length estimated: drawn as far as a straight 78° line stays inside the hollow leg</span>`);
+const gDeck=layer('deck','Observation deck & windows',C.deck,`<b>65 ft × 7 ft 2 in × 6 ft 9 in</b> high. It has <b>16 windows</b> facing east over the Mississippi and 16 facing west over the city. Each is about <b>7 × 27 in</b> of ¾-in plate glass, small because of the stress of jacking the legs apart to insert the keystone. Also shown: six lightning rods and the aircraft-warning light.`);
+const gFound=layer('found','Foundations',C.found,`Reinforced concrete <b>60 ft deep</b>, with 30 ft in bedrock (NPS). Each leg sits in about 13,000 tons of foundation concrete (25,980 tons for both). <span class="tag">depth is true · footprint outline approximate</span>`);
+const gGround=layer('ground','Ground, bedrock & river',C.ground,`Grade at y = 0, soil, and bedrock from about −30 ft. The Mississippi River runs to the east. <span class="tag">site context is schematic</span>`);
+const gVisit=layer('visit','Visitor center (below grade)',C.visit,`The museum, tram load zones and lobby sit below grade between the legs. Trams load below ground: the 748-ft tram travel puts the bottom landing about 40 ft below grade in this model. <span class="tag">schematic volume</span>`,false);
+const gBuild=layer('build','Construction aids',C.build,`Two 100-ton <b>creeper derricks</b> climbed tracks (24 ft apart) on the outer faces of the legs, each lifting 50-ton sections. A <b>255 × 40 × 15 ft stabilizing truss</b> (about 60 tons) held the legs apart at 530 ft until the keystone was placed on <b>Oct 28, 1965</b>.`,true);
+
+// materials
+/* ---------- REALISTIC FINISH (procedural, physically based) ----------
+   Type 304 stainless, #3 (brushed) finish. Panel layout from NPS: panels 6 ft high, 18 ft wide at the base down to 5.5 ft
+   at the top -> three panels across every face, rows every 6 ft. Brushing runs along the length of the legs. */
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function steelTex(){
+  const W=1024,H=2048,ROWS=8;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const r=document.createElement('canvas');r.width=W;r.height=H;const q=r.getContext('2d');
+  for(let row=0;row<ROWS;row++)for(let col=0;col<3;col++){const x=col*W/3,y=row*H/ROWS,v=196+Math.round((rnd()-.5)*8);
+    g.fillStyle=`rgb(${v},${v+3},${v+7})`;g.fillRect(x,y,W/3,H/ROWS);const rv=Math.round(50+(rnd()-.5)*10);q.fillStyle=`rgb(${rv},${rv},${rv})`;q.fillRect(x,y,W/3,H/ROWS);}
+  // brushed grain
+  for(let i=0;i<14000;i++){const x=rnd()*W,y=rnd()*H,len=30+rnd()*520,a=rnd()*.07,lt=rnd()<.5;
+    for(const oy of [0,-H]){g.strokeStyle=lt?`rgba(255,255,255,${a})`:`rgba(30,34,40,${a})`;g.lineWidth=.5+rnd()*.9;g.beginPath();g.moveTo(x,y+oy);g.lineTo(x,y+oy+len);g.stroke();
+      const rv=lt?40:120;q.strokeStyle=`rgba(${rv},${rv},${rv},${a*1.4})`;q.lineWidth=.8;q.beginPath();q.moveTo(x,y+oy);q.lineTo(x,y+oy+len);q.stroke();}}
+  // weathering: faint run-off streaks below horizontal seams, a few heat-tinted weld bands
+  for(let row=0;row<ROWS;row++){const y=row*H/ROWS;
+    for(let i=0;i<10;i++){const x=rnd()*W,len=60+rnd()*200,w=2+rnd()*10;const gr=g.createLinearGradient(0,y,0,y+len);gr.addColorStop(0,'rgba(70,64,52,.10)');gr.addColorStop(1,'rgba(70,64,52,0)');g.fillStyle=gr;g.fillRect(x,y,w,len);}
+    if(rnd()<.45){const gr=g.createLinearGradient(0,y-14,0,y+14);gr.addColorStop(0,'rgba(170,130,70,0)');gr.addColorStop(.5,'rgba(170,130,70,.10)');gr.addColorStop(1,'rgba(170,130,70,0)');g.fillStyle=gr;g.fillRect(0,y-14,W,28);}}
+  // weld seams
+  g.fillStyle='rgba(55,58,62,.55)';q.fillStyle='rgb(150,150,150)';
+  for(let row=0;row<=ROWS;row++){const y=row*H/ROWS;g.fillRect(0,y-1.5,W,3);q.fillRect(0,y-2,W,4);}
+  for(let col=1;col<3;col++){const x=col*W/3;g.fillRect(x-1.5,0,3,H);q.fillRect(x-2,0,4,H);}
+  g.fillRect(0,0,3,H);g.fillRect(W-3,0,3,H);
+  const map=new THREE.CanvasTexture(c),rough=new THREE.CanvasTexture(r);
+  for(const t of [map,rough]){t.wrapS=THREE.ClampToEdgeWrapping;t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();}
+  map.encoding=THREE.sRGBEncoding;return {map,rough};
+}
+function skyTex(){
+  const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  let gr=g.createLinearGradient(0,0,0,H/2);gr.addColorStop(0,'#1d4a86');gr.addColorStop(.55,'#6d9bd0');gr.addColorStop(1,'#d3dee9');g.fillStyle=gr;g.fillRect(0,0,W,H/2);
+  for(let i=0;i<70;i++){const x=rnd()*W,y=H*(.28+rnd()*.2),rx=60+rnd()*220,ry=8+rnd()*22;const cg=g.createRadialGradient(x,y,0,x,y,rx);cg.addColorStop(0,'rgba(255,255,255,.35)');cg.addColorStop(1,'rgba(255,255,255,0)');
+    g.save();g.translate(x,y);g.scale(1,ry/rx);g.translate(-x,-y);g.fillStyle=cg;g.beginPath();g.arc(x,y,rx,0,7);g.fill();g.restore();}
+  const sx=W*.62,sy=H*.22;let sg=g.createRadialGradient(sx,sy,0,sx,sy,260);sg.addColorStop(0,'rgba(255,250,235,1)');sg.addColorStop(.06,'rgba(255,245,220,.9)');sg.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=sg;g.fillRect(0,0,W,H/2);
+  gr=g.createLinearGradient(0,H/2,0,H);gr.addColorStop(0,'#d8d9d4');gr.addColorStop(.06,'#8a8a7e');gr.addColorStop(1,'#46473f');g.fillStyle=gr;g.fillRect(0,H/2,W,H/2);
+  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;return t;
+}
+function grassTex(){const N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.fillStyle='#5a6a48';g.fillRect(0,0,N,N);
+  for(let i=0;i<26000;i++){const v=rnd();g.fillStyle=`rgba(${70+v*50|0},${88+v*45|0},${50+v*30|0},.45)`;g.fillRect(rnd()*N,rnd()*N,1+rnd()*2,1+rnd()*3);}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(40,24);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;}
+const STEEL=steelTex(), SKY=skyTex();
+const pmrem=new THREE.PMREMGenerator(renderer);const ENV=pmrem.fromEquirectangular(SKY).texture;
+const BG=new THREE.WebGLCubeRenderTarget(1024).fromEquirectangularTexture(renderer,SKY).texture;
+const matReal={},skinMeshes=[],edgeObjs=[],jointMats=[];
+
+const matSkin={},matInner={};
+SIDES.forEach(side=>{
+  matSkin[side]=M('MeshPhongMaterial',{color:C.skin,specular:0xffffff,shininess:90,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide},side);
+  matReal[side]=M('MeshStandardMaterial',{color:0xf2f4f6,map:STEEL.map,roughnessMap:STEEL.rough,metalness:1,roughness:1,envMapIntensity:1.35,side:THREE.DoubleSide,transparent:false,opacity:1},side);
+  matInner[side]=M('MeshPhongMaterial',{color:C.inner,shininess:20,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide},side);
+  const mConc=M('MeshPhongMaterial',{color:C.conc,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide},side);
+  const mJoint=M('LineBasicMaterial',{color:C.joint,transparent:true,opacity:.55},side);jointMats.push(mJoint);
+  const mEdge=M('LineBasicMaterial',{color:0xffffff,transparent:true,opacity:.8},side);
+  const mTend=M('LineBasicMaterial',{color:C.tend,transparent:true,opacity:.28},side);
+  const mStiff=M('MeshPhongMaterial',{color:C.stiff,side:THREE.DoubleSide,transparent:true,opacity:.85},side);
+  const mStair=M('MeshPhongMaterial',{color:C.stair},side);
+  const mRail=M('LineBasicMaterial',{color:C.stair},side);
+
+  // outer skin
+  {const sk=new THREE.Mesh(tubeUV(side,-14,S,320,sOut),matSkin[side]);sk.userData.isSkin=side;skinMeshes.push(sk);gSkin.add(tag(sk,'skin'));}
+  // outer edges (3 corner lines)
+  {const p=[];let prev=null;for(let i=0;i<=240;i++){const t=-14+(S+14)*i/240,f=frame(t,side),v=triV(sOut(f.h)).map(q=>pt(f,q[0],q[1]));if(prev)for(let k=0;k<3;k++)p.push(...prev[k],...v[k]);prev=v;}
+   const eo=new THREE.LineSegments(lineGeo(p),mEdge);edgeObjs.push(eo);gSkin.add(tag(eo,'skin'));}
+  // section joints
+  {const p=[];for(let i=1;i<=SEC;i++){const f=frame(secT[i],side),v=triV(sOut(f.h)*1.003).map(q=>pt(f,q[0],q[1]));for(let k=0;k<3;k++)p.push(...v[k],...v[(k+1)%3]);}
+   gJoint.add(tag(new THREE.LineSegments(lineGeo(p),mJoint),'joint'));}
+  // inner skin
+  gInner.add(tag(new THREE.Mesh(geo(tube(side,-14,S,240,sIn)),matInner[side]),'inner'));
+  // concrete: outer & inner surfaces + cap at 300 ft
+  {const p=tube(side,-14,t300,90,h=>sOut(h)*.99).concat(tube(side,-14,t300,90,h=>sIn(h)*1.01));annulus(frame(t300,side),sOut(300)*.99,sIn(300)*1.01,p);
+   gConc.add(tag(new THREE.Mesh(geo(p),mConc),'conc'));}
+  // tendons: 3 corner groups × 63 + 63 along faces = 252, three rows through the wall
+  {const p=[];const specs=[];
+   for(let k=0;k<3;k++){for(let j=0;j<21;j++)for(let r=0;r<3;r++)specs.push([k+((j-10)/10)*.07,.3+.2*r]);}
+   for(let k=0;k<3;k++)for(let j=0;j<21;j++)specs.push([k+.13+.74*(j/20),.5]);
+   const tBot=-34/frame(0,side).T.y, n=26;
+   for(const [u,w] of specs){let prev=null;for(let i=0;i<=n;i++){const t=tBot+(t300-tBot)*i/n,f=frame(t,side);const a=triPt(sOut(f.h),((u%3)+3)%3),b=triPt(sIn(f.h),((u%3)+3)%3);
+     const q=pt(f,b[0]+(a[0]-b[0])*w,b[1]+(a[1]-b[1])*w);if(prev)p.push(...prev,...q);prev=q;}}
+   gTend.add(tag(new THREE.LineSegments(lineGeo(p),mTend),'tend'));}
+  // stiffener frames above 300 ft
+  {const p=[];for(let i=1;i<=SEC;i++){if(secT[i]<=t300)continue;const f=frame(secT[i],side);annulus(f,sOut(f.h)*.995,sIn(f.h)*1.005,p);}
+   gStiff.add(tag(new THREE.Mesh(geo(p),mStiff),'stiff'));
+   // vertical diaphragm lines (mid-face, between the skins)
+   const l=[];for(let k=0;k<3;k++){let prev=null;for(let i=0;i<=60;i++){const t=t300+(S-t300)*i/60,f=frame(t,side);const a=triPt(sOut(f.h),k+.5),b=triPt(sIn(f.h),k+.5);const q=pt(f,(a[0]+b[0])/2,(a[1]+b[1])/2);if(prev)l.push(...prev,...q);prev=q;}}
+   gStiff.add(tag(new THREE.LineSegments(lineGeo(l),M('LineBasicMaterial',{color:C.stiff},side)),'stiff'));}
+  // stairs: 1,076 steps, each kept level
+  {const N=1076, bOf=h=>-.26*sIn(h), yEnd=frame(tDeck0,side).P.y, ts=[];
+   let lo=0;for(let i=0;i<=N;i++){const yt=yEnd*i/N;let a=lo,b=tDeck0;for(let k=0;k<34;k++){const m=(a+b)/2;if(frame(m,side).P.y<yt)a=m;else b=m;}ts.push(a);lo=a;}
+   const inst=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mStair,N);const o=new THREE.Object3D();
+   const rail=[];
+   for(let i=0;i<N;i++){const f=frame(ts[i],side),f2=frame(ts[i+1],side),h=f.h;const q=pt(f,0,bOf(h));
+     const d=Math.min(Math.max(Math.abs(f2.P.x-f.P.x),.8),6);o.position.set(q[0]+side*-1*0+(f2.P.x-f.P.x)/2,q[1],q[2]);o.scale.set(d,.14,3);o.updateMatrix();inst.setMatrixAt(i,o.matrix);
+     const q2=pt(f2,0,bOf(f2.h));rail.push(q[0],q[1]+3,q[2]-1.6,q2[0],q2[1]+3,q2[2]-1.6);}
+   gStair.add(tag(inst,'stair'));gStair.add(tag(new THREE.LineSegments(lineGeo(rail),mRail),'stair'));}
+});
+
+/* ---------- trams ---------- */
+const TRAM_B=h=>0, tEnd=tDeck0, tStart=tEnd-748;
+const trams={};
+SIDES.forEach(side=>{
+  const mT=M('MeshPhongMaterial',{color:C.tram,shininess:60},side), mD=M('MeshPhongMaterial',{color:0x1b2733,emissive:0x0a2a3a},side), mTr=M('LineBasicMaterial',{color:0xffb3bb},side);
+  // track
+  const p=[];let prev=null;for(let i=0;i<=200;i++){const t=tStart+(tEnd-tStart)*i/200,f=frame(t,side),q=pt(f,-2.9,TRAM_B(f.h));if(prev)p.push(...prev,...q);prev=q;}
+  gTram.add(tag(new THREE.LineSegments(lineGeo(p),mTr),'tram'));
+  // load zone (below grade) and top landing
+  const lz=new THREE.Mesh(new THREE.BoxGeometry(18,9,14),M('MeshPhongMaterial',{color:C.tram,transparent:true,opacity:.25},side));
+  const f0=frame(tStart,side),q0=pt(f0,0,TRAM_B(0));lz.position.set(q0[0],q0[1]-6,q0[2]);gTram.add(tag(lz,'tram'));
+  const caps=[];const cg=new THREE.SphereGeometry(2.5,20,14);const dg=new THREE.PlaneGeometry(2,3.6);
+  for(let j=0;j<8;j++){const g=new THREE.Group();const b=new THREE.Mesh(cg,mT);b.scale.set(1,1.12,1);g.add(tag(b,'tram'));
+    const d=new THREE.Mesh(dg,mD);d.position.set(0,0,2.52);g.add(tag(d,'tram'));gTram.add(g);caps.push(g);}
+  trams[side]=caps;
+});
+function placeTrams(lead){SIDES.forEach(side=>trams[side].forEach((g,j)=>{const t=lead-j*6.2,f=frame(t,side),q=pt(f,0,TRAM_B(f.h));g.position.set(q[0],q[1],q[2]);g.rotation.y=side*0;}));}
+
+/* ---------- elevators (78°) ---------- */
+SIDES.forEach(side=>{
+  const samp=[];for(let i=0;i<=600;i++){const t=S*i/600;samp.push(frame(t,side));}
+  const f0=frame(0,side), n0=.45*sIn(0)/(2*SQ3), st=pt(f0,n0,0);
+  const ang=78*Math.PI/180, dir=[-side*Math.cos(ang),Math.sin(ang)];
+  let end=null;
+  for(let d=0;d<900;d+=1){const P=[st[0]+dir[0]*d,st[1]+dir[1]*d];let best=1e9,bf=null;for(const f of samp){const dd=(P[0]-f.P.x)**2+(P[1]-f.P.y)**2;if(dd<best){best=dd;bf=f;}}
+    const n=(P[0]-bf.P.x)*bf.N.x+(P[1]-bf.P.y)*bf.N.y, si=sIn(bf.h), rin=si/(2*SQ3);
+    if(n>.8*rin-2||n<-1.6*rin+2){break;} end=[P[0],P[1],0];}
+  const mE=M('MeshPhongMaterial',{color:C.elev,transparent:true,opacity:.35,depthWrite:false},side);
+  const len=Math.hypot(end[0]-st[0],end[1]-st[1]);
+  const shaft=new THREE.Mesh(new THREE.BoxGeometry(6,len,6),mE);shaft.position.set((st[0]+end[0])/2,(st[1]+end[1])/2,0);shaft.rotation.z=side*(Math.PI/2-ang);
+  gElev.add(tag(shaft,'elev'));
+  const cab=new THREE.Mesh(new THREE.BoxGeometry(5,7,5),M('MeshPhongMaterial',{color:C.elev},side));cab.position.set(st[0]+dir[0]*40,st[1]+dir[1]*40,0);gElev.add(tag(cab,'elev'));
+  gElev.userData['top'+side]=end;
+});
+
+/* ---------- observation deck, windows, rods ---------- */
+{
+  const mF=M('MeshPhongMaterial',{color:C.deck,side:THREE.DoubleSide});
+  const mW=M('MeshPhongMaterial',{color:0x7fe7ff,emissive:0x2aa6c9,side:THREE.DoubleSide});
+  const p=[];
+  SIDES.forEach(side=>{const n=24;for(let i=0;i<n;i++){const fa=frame(tDeck0+32.5*i/n,side),fb=frame(tDeck0+32.5*(i+1)/n,side);
+    const w=3.58,nf=-2.75;quad(pt(fa,nf,-w),pt(fb,nf,-w),pt(fb,nf,w),pt(fa,nf,w),p);
+    // ceiling outline (6'9" high)
+    quad(pt(fa,nf+6.75,-w*.7),pt(fb,nf+6.75,-w*.7),pt(fb,nf+6.75,w*.7),pt(fa,nf+6.75,w*.7),p);}
+  });
+  gDeck.add(tag(new THREE.Mesh(geo(p),mF),'deck'));
+  const wg=new THREE.PlaneGeometry(27/12,7/12*1.6); // slightly enlarged in height for legibility
+  [1,-1].forEach(eb=>{for(let i=0;i<16;i++){const along=-30.5+61*i/15, side=along<0?-1:1, f=frame(S-Math.abs(along),side);
+    const s=sOut(f.h),v=triV(s),a=v[0],b=eb>0?v[1]:v[2],fr=.565;const ln=a[0]+(b[0]-a[0])*fr,lb=a[1]+(b[1]-a[1])*fr;
+    const nl=[-.5,.866*eb];const q=pt(f,ln+nl[0]*.08,lb+nl[1]*.08);
+    const w=new THREE.Mesh(wg,mW);w.position.set(...q);
+    const nrm=new THREE.Vector3(f.N.x*nl[0],f.N.y*nl[0],nl[1]).normalize(), tan=new THREE.Vector3(f.T.x,f.T.y,0).normalize();
+    const up=new THREE.Vector3().crossVectors(nrm,tan);w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tan,up,nrm));
+    gDeck.add(tag(w,'deck'));}});
+  const mR=M('MeshPhongMaterial',{color:0xeeeeee});
+  for(let i=0;i<6;i++){const along=-12.5+5*i;const side=along<0?-1:1,f=frame(S-Math.abs(along),side);const q=pt(f,sOut(f.h)/(2*SQ3),0);
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,20/12,6),mR);r.position.set(q[0],q[1]+10/12,0);gDeck.add(tag(r,'deck'));}
+  window.beacon=new THREE.Mesh(new THREE.SphereGeometry(.9,12,8),new THREE.MeshBasicMaterial({color:0xff2a2a}));
+  beacon.position.set(0,630.4,0);gDeck.add(tag(beacon,'deck'));
+}
+
+/* ---------- foundations & site ---------- */
+{
+  const mFd=M('MeshPhongMaterial',{color:C.found,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide});
+  SIDES.forEach(side=>{const f=frame(0,side);const v=triV(54*1.35).map(q=>pt(f,q[0],q[1]));
+    const sh=new THREE.Shape();sh.moveTo(v[0][0],v[0][2]);sh.lineTo(v[1][0],v[1][2]);sh.lineTo(v[2][0],v[2][2]);sh.closePath();
+    const g=new THREE.ExtrudeGeometry(sh,{depth:60,bevelEnabled:false});g.rotateX(Math.PI/2);
+    const m=new THREE.Mesh(g,mFd);gFound.add(tag(m,'found'));
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),M('LineBasicMaterial',{color:0xcbbfae}));gFound.add(tag(e,'found'));});
+  const mG=M('MeshPhongMaterial',{color:C.ground,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
+  window.mGx=mG;window.mGr=M('MeshStandardMaterial',{map:grassTex(),roughness:1,metalness:0,transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide});
+  const gp=new THREE.Mesh(new THREE.PlaneGeometry(1500,900),mG);window.groundObj=gp;gp.rotation.x=-Math.PI/2;gp.position.z=-50;gGround.add(tag(gp,'ground'));
+  const grid=new THREE.GridHelper(1500,30,0x5d7a5a,0x4a6247);grid.material.transparent=true;grid.material.opacity=.25;grid.material.clippingPlanes=[zPlane];grid.position.z=0;grid.position.y=.2;gGround.add(grid);window.gridObj=grid;
+  const soil=new THREE.Mesh(new THREE.BoxGeometry(1000,30,500),M('MeshPhongMaterial',{color:0x6b5440,transparent:true,opacity:.08,depthWrite:false}));soil.position.set(0,-15,-50);gGround.add(tag(soil,'ground'));
+  const rock=new THREE.Mesh(new THREE.BoxGeometry(1000,45,500),M('MeshPhongMaterial',{color:0x4d4a52,transparent:true,opacity:.16,depthWrite:false}));rock.position.set(0,-52.5,-50);gGround.add(tag(rock,'ground'));
+  const river=new THREE.Mesh(new THREE.PlaneGeometry(1500,700),M('MeshStandardMaterial',{color:0x3a5a66,metalness:.2,roughness:.12,transparent:true,opacity:.92}));river.rotation.x=-Math.PI/2;river.position.set(0,-18,750);gGround.add(tag(river,'ground'));
+  const levee=new THREE.Mesh(new THREE.PlaneGeometry(1500,40),mG);levee.position.set(0,-9,400);levee.rotation.x=-Math.PI/2+.42;gGround.add(tag(levee,'ground'));
+  const vc=new THREE.Mesh(new THREE.BoxGeometry(520,28,120),M('MeshPhongMaterial',{color:C.visit,transparent:true,opacity:.2,depthWrite:false}));vc.position.set(0,-30,-30);gVisit.add(tag(vc,'visit'));
+}
+
+/* ---------- construction aids (creeper derricks, tracks, truss) ---------- */
+const der={},trk={};let truss;
+{
+  SIDES.forEach(side=>{
+    const mB=M('MeshPhongMaterial',{color:C.build},side), mL=M('LineBasicMaterial',{color:C.build});
+    const g=new THREE.Group();const plat=new THREE.Mesh(new THREE.BoxGeometry(32,2.5,43),mB);g.add(tag(plat,'build'));
+    const mast=new THREE.Mesh(new THREE.BoxGeometry(2,40,2),mB);mast.position.set(0,20,0);g.add(tag(mast,'build'));
+    const boom=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.4,70),mB);boom.position.set(0,34,18);boom.rotation.x=-.6;g.add(tag(boom,'build'));
+    gBuild.add(g);der[side]=g;
+    const tl=new THREE.LineSegments(new THREE.BufferGeometry(),mL);gBuild.add(tag(tl,'build'));trk[side]=tl;
+  });
+  // stabilizing truss at 530 ft: 255 ft long, 40 ft wide, 15 ft deep
+  const tl=[];const fL=frame(t530,-1);const xa=fL.P.x+(-.55*sOut(530)/SQ3)*fL.N.x, xb=-xa, y=530, W=20, D=7.5;
+  const cs=[[-D,-W],[-D,W],[D,W],[D,-W]];for(const c of cs)tl.push(xa,y+c[0],c[1],xb,y+c[0],c[1]);
+  const nP=17;for(let i=0;i<=nP;i++){const x=xa+(xb-xa)*i/nP,x2=xa+(xb-xa)*Math.min(i+1,nP)/nP;
+    for(let k=0;k<4;k++){const a=cs[k],b=cs[(k+1)%4];tl.push(x,y+a[0],a[1],x,y+b[0],b[1]);if(i<nP)tl.push(x,y+a[0],a[1],x2,y+b[0],b[1]);}}
+  truss=new THREE.LineSegments(lineGeo(tl),M('LineBasicMaterial',{color:0xff9f1c}));gBuild.add(tag(truss,'build'));
+}
+
+/* ============ STATE / CONTROLS ============ */
+let building=false, buildN=71, playing=false, playAcc=0;
+function applyBuild(){
+  const show=building&&buildN<71;
+  SIDES.forEach(side=>{
+    if(building&&buildN<71){const tb=secT[buildN],f=frame(tb,side);const T=new THREE.Vector3(f.T.x,f.T.y,0);buildPl[side].normal.copy(T).negate();buildPl[side].constant=T.x*f.P.x+T.y*f.P.y+(buildN===0?-1e4:0);}
+    else{buildPl[side].normal.set(0,-1,0);buildPl[side].constant=1e5;}
+    der[side].visible=show&&buildN>0;trk[side].visible=show;
+    if(show){const tb=secT[buildN],f=frame(tb,side),s=sOut(f.h),r=s/(2*SQ3),q=pt(f,r+3,0);der[side].position.set(q[0],q[1]+1,q[2]);
+      const p=[];let prev=null;for(let i=0;i<=60;i++){const t=tb*i/60,ff=frame(t,side),rr=sOut(ff.h)/(2*SQ3);for(const bb of [-12,12]){}const a=pt(ff,rr+.8,-12),b=pt(ff,rr+.8,12);if(prev)p.push(...prev[0],...a,...prev[1],...b);prev=[a,b];}
+      trk[side].geometry.dispose();trk[side].geometry=lineGeo(p);}
+  });
+  truss.visible=show&&secT[buildN]>=t530;
+  const showTop=!building||buildN===71;['deck'].forEach(k=>LAYERS[k].g.visible=showTop&&LAYERS[k].chk.checked);
+  gTram.visible=showTop&&LAYERS.tram.chk.checked;
+  document.getElementById('bV').textContent=`${buildN} / 71 · ~${Math.round(frame(secT[buildN],-1).P.y)} ft`;
+}
+
+// layer list
+const pl=document.getElementById('p-layers');
+const hex=c=>'#'+c.toString(16).padStart(6,'0');
+Object.values(LAYERS).forEach(L=>{
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<input type="checkbox" ${L.g.visible?'checked':''}><span class="sw" style="background:${hex(L.color)}"></span><span class="nm">${L.name}</span><button class="go">info</button>`;
+  const cb=r.querySelector('input');L.chk=cb;
+  cb.onclick=e=>e.stopPropagation();cb.onchange=()=>{L.g.visible=cb.checked;applyBuild();};
+  r.querySelector('.go').onclick=e=>{e.stopPropagation();showCard(L.key,true);};
+  r.onclick=()=>{cb.checked=!cb.checked;cb.onchange();};
+  pl.appendChild(r);
+});
+const solo=document.createElement('div');solo.className='btns';solo.innerHTML='<button id="allOn">Show all</button><button id="core">Interior only</button><button id="shell">Shell only</button>';pl.appendChild(solo);
+function setLayers(keys){Object.values(LAYERS).forEach(L=>{L.chk.checked=keys.includes(L.key);L.g.visible=L.chk.checked;});applyBuild();}
+document.getElementById('allOn').onclick=()=>setLayers(Object.keys(LAYERS));
+document.getElementById('core').onclick=()=>setLayers(['joint','tend','stiff','stair','tram','elev','deck','found','ground']);
+document.getElementById('shell').onclick=()=>setLayers(['skin','joint','ground','found']);
+
+// tabs
+document.querySelectorAll('.tabs button[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button[data-p]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p));document.getElementById('panel').classList.remove('min');});
+document.getElementById('minBtn').onclick=()=>{const p=document.getElementById('panel');p.classList.toggle('min');document.getElementById('minBtn').textContent=p.classList.contains('min')?'▴':'▾';};
+
+// sliders
+const $=id=>document.getElementById(id);
+function bindOp(id,mats,lbl){const el=$(id);const f=()=>{SIDES.forEach(s=>{mats[s].opacity=+el.value;mats[s].depthWrite=+el.value>.95;mats[s].transparent=+el.value<.99;mats[s].needsUpdate=true;});$(lbl).textContent=Math.round(el.value*100)+'%';};el.oninput=f;f();}
+bindOp('op2',matInner,'op2V');
+let realistic=true; const skinOp={real:1,xray:.16};
+const opEl=$('op');
+function applySkinOp(){const v=+opEl.value;skinOp[realistic?'real':'xray']=v;SIDES.forEach(s=>{const m=realistic?matReal[s]:matSkin[s];m.opacity=v;m.transparent=v<.99;m.depthWrite=v>=.99;m.needsUpdate=true;});$('opV').textContent=Math.round(v*100)+'%';}
+opEl.oninput=applySkinOp;
+function setMode(r){realistic=r;document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='real')===r));
+  skinMeshes.forEach(m=>m.material=r?matReal[m.userData.isSkin]:matSkin[m.userData.isSkin]);
+  edgeObjs.forEach(o=>o.visible=!r);
+  jointMats.forEach(m=>{m.color.setHex(r?0x2b2f33:C.joint);m.opacity=r?.35:.55;});
+  scene.environment=r?ENV:null;scene.background=r?BG:null;
+  groundObj.material=r?mGr:mGx;gridObj.visible=!r;
+  opEl.value=skinOp[r?'real':'xray'];applySkinOp();
+  document.querySelector('label[for-op]')&&0;}
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m==='real'));
+const cutEl=$('cut');cutEl.oninput=()=>{const v=+cutEl.value;zPlane.constant=v>=32?1e5:v;$('cutV').textContent=v>=32?'off':(v>=0?`${v.toFixed(0)} ft E of center`:`${(-v).toFixed(0)} ft W of center`);};
+$('sp').oninput=()=>$('spV').textContent='×'+$('sp').value;$('sp').oninput();
+let tramOn=true;$('tramBtn').onclick=()=>{tramOn=!tramOn;$('tramBtn').classList.toggle('on',tramOn);$('tramBtn').textContent=tramOn?'Running':'Paused';};
+const swEl=$('sw');swEl.oninput=()=>$('swV').textContent=swEl.value+' in';
+$('buildBtn').onclick=()=>{building=!building;$('buildBtn').classList.toggle('on',building);$('bld').disabled=!building;if(building){flyTo([520,420,900],[0,330,0],32);buildN=+$('bld').value;if(buildN===71){buildN=40;$('bld').value=40;}LAYERS.build.chk.checked=true;gBuild.visible=true;}else{playing=false;$('playBtn').textContent='▶ Play';}applyBuild();};
+$('bld').oninput=()=>{buildN=+$('bld').value;applyBuild();};
+$('playBtn').onclick=()=>{if(!building)$('buildBtn').onclick();playing=!playing;if(playing&&buildN>=71){buildN=0;$('bld').value=0;}$('playBtn').textContent=playing?'❚❚ Pause':'▶ Play';};
+
+// camera presets
+let fly=null;
+function flyTo(pos,tgt,cut){fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:new THREE.Vector3(...pos),t1:new THREE.Vector3(...tgt),k:0};if(cut!==undefined){cutEl.value=cut;cutEl.oninput();}}
+const PRE={
+  'Overview':[[640,360,920],[0,280,0],32],
+  'Cutaway':[[220,330,620],[0,280,0],3],
+  'Leg base':[[-90,110,250],[-292,60,0],3],
+  'Up the leg':[[-330,-10,40],[-250,250,0],3],
+  'Deck':[[52,650,64],[0,622,0],3],
+  'Foundation':[[-110,10,240],[-305,-25,0],3],
+  'From river':[[0,120,1250],[0,300,0],32]
+};
+Object.entries(PRE).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>flyTo(...v);$('presets').appendChild(b);});
+const FOCUS={skin:PRE.Overview,joint:[[260,420,420],[-120,450,0],32],inner:PRE.Cutaway,conc:[[-120,180,260],[-290,150,0],3],tend:[[-170,40,170],[-300,60,0],3],
+  stiff:[[-40,560,170],[-150,500,0],3],stair:PRE['Up the leg'],tram:PRE['Leg base'],elev:[[-140,170,200],[-280,150,0],3],deck:PRE.Deck,found:PRE.Foundation,ground:PRE['From river'],visit:[[300,120,500],[0,-20,0],32],build:[[520,420,900],[0,330,0],32]};
+
+// info card
+function showCard(key,focus){const L=LAYERS[key];$('cardT').textContent=L.name;$('cardB').innerHTML=L.info;$('cardSw').style.background=hex(L.color);$('card').style.display='block';if(focus&&FOCUS[key])flyTo(...FOCUS[key]);
+  if(innerWidth<760){document.getElementById('panel').classList.add('min');$('minBtn').textContent='▴';}}
+window.hideCard=()=>$('card').style.display='none';
+
+// picking
+const ray=new THREE.Raycaster();ray.params.Line.threshold=1.5;let down=null;
+canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const r=canvas.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
+  const hits=ray.intersectObjects(root.children,true).filter(h=>{let o=h.object;while(o){if(!o.visible)return false;o=o.parent;}
+    if(!h.object.userData.layer)return false;if(h.point.z>zPlane.constant)return false;
+    const m=h.object.material;if(m&&m.opacity!==undefined&&m.opacity<.1)return false;
+    for(const s of SIDES){if(buildPl[s].constant<1e4&&Math.sign(h.point.x)===s&&buildPl[s].distanceToPoint(h.point)<0)return false;}return true;});
+  // prefer interior parts over the translucent skins
+  const pri=['skin','inner','conc','ground'];hits.sort((a,b)=>(pri.includes(a.object.userData.layer)-pri.includes(b.object.userData.layer))||a.distance-b.distance);
+  if(hits.length)showCard(hits[0].object.userData.layer,false);else hideCard();});
+
+// labels
+const labels=[];
+function addLbl(txt,p,cls='lbl'){const d=document.createElement('div');d.className=cls;d.textContent=txt;document.body.appendChild(d);labels.push({d,p:new THREE.Vector3(...p)});}
+addLbl('South leg',[-330,-8,60]);addLbl('North leg',[330,-8,60]);addLbl('Mississippi River (east)',[0,-14,620]);addLbl('Observation deck',[0,660,0]);
+addLbl('Concrete fill ends · 300 ft',[-frame(t300,-1).P.x*-1-45,300,30]);
+for(let h=0;h<=600;h+=100)addLbl(h+' ft',[-430,h,0],'lbl tick');addLbl('630 ft',[-430,630,0],'lbl tick');
+{const p=[-420,0,0,-420,630,0];for(let h=0;h<=630;h+=50)p.push(-420,h,0,-410,h,0);p.push(-420,630,0,-405,630,0);
+ const ruler=new THREE.LineSegments(lineGeo(p),new THREE.LineBasicMaterial({color:0x6f7d8b}));scene.add(ruler);}
+const tmpV=new THREE.Vector3();
+function updLabels(){const w=innerWidth,h=innerHeight;for(const l of labels){tmpV.copy(l.p).project(camera);const vis=tmpV.z<1&&Math.abs(tmpV.x)<1.1&&Math.abs(tmpV.y)<1.1;
+  l.d.style.display=vis?'block':'none';if(vis)l.d.style.transform=`translate(${(tmpV.x+1)/2*w}px,${(1-tmpV.y)/2*h}px) translate(${l.d.classList.contains('tick')?'-100%':'-50%'},-50%)`;}}
+
+// facts tab
+$('p-facts').innerHTML=`
+<table>
+<tr><td>Height / span</td><td>630 ft / 630 ft (span measured between the outer faces of the legs at ground level)</td></tr>
+<tr><td>Form</td><td>Weighted (flattened) catenary by Hannskarl Bandel for Eero Saarinen</td></tr>
+<tr><td>Design equation</td><td style="font-family:JetBrains Mono,monospace;font-size:10.5px">y = fc − fc/(Qb/Qt−1)·[cosh(C·x/L) − 1]<br>fc 625.0925 ft · Qb 1262.6651 ft² · Qt 125.1406 ft² · L 299.2239 ft · C = acosh(Qb/Qt) ≈ ${Cc.toFixed(4)}</td></tr>
+<tr><td>Arc length (model)</td><td>${S.toFixed(1)} ft per leg along the centroid</td></tr>
+<tr><td>Cross-section</td><td>Equilateral triangle, 54 ft per side at the base → 17 ft at the top</td></tr>
+<tr><td>Sections</td><td>142, 12 ft high at the base → 8 ft at the keystone</td></tr>
+<tr><td>Walls</td><td>¼ in stainless outside, ⅜ in carbon steel inside; 3 ft apart at grade, 7¾ in apart above 400 ft</td></tr>
+<tr><td>Core</td><td>Post-tensioned concrete to 300 ft; hollow with steel stiffeners above</td></tr>
+<tr><td>Tendons</td><td>252 per leg, anchored 34 ft into the foundation, 71 tons each</td></tr>
+<tr><td>Foundations</td><td>60 ft deep, 30 ft into bedrock</td></tr>
+<tr><td>Steel</td><td>5,199 tons (886 stainless · 2,157 inner skin · 1,408 stiffeners · 300 interior)</td></tr>
+<tr><td>Concrete</td><td>38,107 tons (12,127 in the walls · 25,980 in the foundations)</td></tr>
+<tr><td>Trams</td><td>2 × 8 capsules × 5 seats · 340 ft/min · 748 ft travel</td></tr>
+<tr><td>Elevators / stairs</td><td>2 elevators at 78° · 1,076 steps per leg</td></tr>
+<tr><td>Deck</td><td>65 × 7′2″ × 6′9″, with 32 windows of about 7 × 27 in</td></tr>
+<tr><td>Wind</td><td>18 in sway at the top in a 150 mph wind</td></tr>
+<tr><td>Built</td><td>Feb 1963 to Oct 28, 1965 (keystone placed)</td></tr>
+</table>
+<div class="note"><b>Modeling notes.</b> The outer shape, section sizes, wall layers, concrete extent, tendon count and anchorage, deck size, window count and size, tram and step counts are all built from published figures. Where NPS gives no drawings, positions inside the hollow (where the stairs, tram track and elevator sit relative to each other), stiffener spacing, the foundation footprint and the site context are schematic. They're tagged as such in each part's info card.</div>
+<h3>Sources</h3>
+<div class="note" style="margin-top:0">
+<a href="https://www.nps.gov/jeff/planyourvisit/gateway-arch-fact-sheet.htm">NPS: Gateway Arch Fact Sheet</a><br>
+<a href="https://www.nps.gov/jeff/planyourvisit/materials-and-techniques.htm">NPS: Materials and Techniques</a><br>
+<a href="https://www.nps.gov/jeff/planyourvisit/stabilizing-truss.htm">NPS: How Was It Made? (foundations, tendons, truss)</a><br>
+<a href="https://www.nps.gov/jeff/planyourvisit/foundation-depth.htm">NPS: Gateway Arch Architecture</a><br>
+<a href="https://home.nps.gov/jeff/planyourvisit/tram-system.htm">NPS: Tram System</a><br>
+<a href="https://www.severud.com/principal-thoughts/gateway/">Severud Associates: structural design</a><br>
+<a href="https://sah-archipedia.org/node/15674">SAH Archipedia: Gateway Arch</a></div>`;
+
+/* ============ LOOP ============ */
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+if(innerWidth<760){camera.position.set(820,300,1500);controls.target.set(0,330,0);document.getElementById('panel').classList.add('min');document.getElementById('minBtn').textContent='▴';}
+addEventListener('resize',resize);resize();cutEl.oninput();applyBuild();setMode(true);
+let last=performance.now(), tramClock=0;
+const UP=240,DOWN=180,DW=40; const CYC=UP+DW+DOWN+DW;
+function tramLead(tc){const ease=x=>x<.06?x*x/.12:x>.94?1-(1-x)*(1-x)/.12:(x-.03)/.94;
+  let u=tc%CYC;if(u<UP)return [tStart+(tEnd-tStart)*ease(u/UP),'Ascending'];u-=UP;if(u<DW)return[tEnd,'At the top: visitors on the deck'];u-=DW;
+  if(u<DOWN)return[tEnd-(tEnd-tStart)*ease(u/DOWN),'Descending'];return[tStart,'Loading at the bottom (below grade)'];}
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(fly){fly.k=Math.min(1,fly.k+dt/1.2);const e=1-Math.pow(1-fly.k,3);camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);if(fly.k>=1)fly=null;}
+  if(tramOn)tramClock+=dt*(+$('sp').value);
+  const [lead,state]=tramLead(tramClock);placeTrams(lead);
+  const tt=tramClock%CYC;$('tramState').textContent=`${state} · simulated ${Math.floor(tt/60)}:${String(Math.floor(tt%60)).padStart(2,'0')} into a ${Math.round(CYC/60)}-min cycle (4 min up, 3 min down).`;
+  if(playing){playAcc+=dt;if(playAcc>.18){playAcc=0;buildN=Math.min(71,buildN+1);$('bld').value=buildN;applyBuild();if(buildN>=71){playing=false;$('playBtn').textContent='▶ Play';}}}
+  // wind sway: rotate about the base line, scaled so the top moves (inches × 30)
+  const sw=+swEl.value/12*30*Math.sin(now/1400), ang=Math.atan2(sw,630);
+  ['skin','joint','inner','conc','tend','stiff','stair','tram','elev','deck'].forEach(k=>LAYERS[k].g.rotation.x=ang);
+  beacon.material.color.setHex(Math.sin(now/300)>0?0xff2a2a:0x551111);
+  controls.update();renderer.render(scene,camera);updLabels();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
